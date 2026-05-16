@@ -1,0 +1,163 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 800px;
+                 background-color: #1a1a2e;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#F4A942", "font": {"color": "white"}, "id": "topic:order.created", "label": "order.created", "shape": "diamond", "size": 15, "title": "\u003cb\u003eorder.created\u003c/b\u003e\u003cbr\u003eType: kafka_topic"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "route:order-service:POST:/orders", "label": "order-service:POST:/orders", "shape": "square", "size": 15, "title": "\u003cb\u003eorder-service:POST:/orders\u003c/b\u003e\u003cbr\u003eType: http_route\u003cbr\u003ePOST /orders"}, {"color": "#4C9BE8", "font": {"color": "white"}, "id": "svc:order-service", "label": "order-service", "shape": "dot", "size": 25, "title": "\u003cb\u003eorder-service\u003c/b\u003e\u003cbr\u003eType: service\u003cbr\u003eTeam: checkout\u003cbr\u003eManages order lifecycle from creation to fulfilment"}, {"color": "#4C9BE8", "font": {"color": "white"}, "id": "svc:analytics-service", "label": "analytics-service", "shape": "dot", "size": 25, "title": "\u003cb\u003eanalytics-service\u003c/b\u003e\u003cbr\u003eType: service\u003cbr\u003eTeam: data\u003cbr\u003eCollects and aggregates analytics data from all services"}, {"color": "#F4A942", "font": {"color": "white"}, "id": "topic:payment.completed", "label": "payment.completed", "shape": "diamond", "size": 15, "title": "\u003cb\u003epayment.completed\u003c/b\u003e\u003cbr\u003eType: kafka_topic"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "route:inventory-service:POST:/release", "label": "inventory-service:POST:/release", "shape": "square", "size": 15, "title": "\u003cb\u003einventory-service:POST:/release\u003c/b\u003e\u003cbr\u003eType: http_route\u003cbr\u003ePOST /release"}, {"color": "#4C9BE8", "font": {"color": "white"}, "id": "svc:payment-service", "label": "payment-service", "shape": "dot", "size": 25, "title": "\u003cb\u003epayment-service\u003c/b\u003e\u003cbr\u003eType: service\u003cbr\u003eTeam: checkout\u003cbr\u003eProcesses payments and manages payment methods for orders"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "route:payment-service:POST:/payments", "label": "payment-service:POST:/payments", "shape": "square", "size": 15, "title": "\u003cb\u003epayment-service:POST:/payments\u003c/b\u003e\u003cbr\u003eType: http_route\u003cbr\u003ePOST /payments"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "route:payment-service:GET:/payments/{id}", "label": "payment-service:GET:/payments/{id}", "shape": "square", "size": 15, "title": "\u003cb\u003epayment-service:GET:/payments/{id}\u003c/b\u003e\u003cbr\u003eType: http_route\u003cbr\u003eGET /payments/{id}"}, {"color": "#4C9BE8", "font": {"color": "white"}, "id": "svc:inventory-service", "label": "inventory-service", "shape": "dot", "size": 25, "title": "\u003cb\u003einventory-service\u003c/b\u003e\u003cbr\u003eType: service\u003cbr\u003eTeam: fulfillment\u003cbr\u003eManages product inventory, stock levels, and reservations"}, {"color": "#F4A942", "font": {"color": "white"}, "id": "topic:inventory.low-stock", "label": "inventory.low-stock", "shape": "diamond", "size": 15, "title": "\u003cb\u003einventory.low-stock\u003c/b\u003e\u003cbr\u003eType: kafka_topic"}, {"color": "#C77DFF", "font": {"color": "white"}, "id": "job:order-service:sync-fulfilment-status", "label": "sync-fulfilment-status", "shape": "square", "size": 15, "title": "\u003cb\u003esync-fulfilment-status\u003c/b\u003e\u003cbr\u003eType: cron_job"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "route:order-service:GET:/orders/{id}", "label": "order-service:GET:/orders/{id}", "shape": "square", "size": 15, "title": "\u003cb\u003eorder-service:GET:/orders/{id}\u003c/b\u003e\u003cbr\u003eType: http_route\u003cbr\u003eGET /orders/{id}"}, {"color": "#F4A942", "font": {"color": "white"}, "id": "topic:inventory.reserved", "label": "inventory.reserved", "shape": "diamond", "size": 15, "title": "\u003cb\u003einventory.reserved\u003c/b\u003e\u003cbr\u003eType: kafka_topic"}, {"color": "#C77DFF", "font": {"color": "white"}, "id": "job:order-service:expire-pending-orders", "label": "expire-pending-orders", "shape": "square", "size": 15, "title": "\u003cb\u003eexpire-pending-orders\u003c/b\u003e\u003cbr\u003eType: cron_job"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "route:inventory-service:GET:/stock/{sku}", "label": "inventory-service:GET:/stock/{sku}", "shape": "square", "size": 15, "title": "\u003cb\u003einventory-service:GET:/stock/{sku}\u003c/b\u003e\u003cbr\u003eType: http_route\u003cbr\u003eGET /stock/{sku}"}, {"color": "#F4A942", "font": {"color": "white"}, "id": "topic:payment.failed", "label": "payment.failed", "shape": "diamond", "size": 15, "title": "\u003cb\u003epayment.failed\u003c/b\u003e\u003cbr\u003eType: kafka_topic"}, {"color": "#4C9BE8", "font": {"color": "white"}, "id": "svc:recommendation-service", "label": "recommendation-service", "shape": "dot", "size": 25, "title": "\u003cb\u003erecommendation-service\u003c/b\u003e\u003cbr\u003eType: service\u003cbr\u003eTeam: product\u003cbr\u003eProvides product recommendations based on user behavior"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "route:inventory-service:POST:/reserve", "label": "inventory-service:POST:/reserve", "shape": "square", "size": 15, "title": "\u003cb\u003einventory-service:POST:/reserve\u003c/b\u003e\u003cbr\u003eType: http_route\u003cbr\u003ePOST /reserve"}, {"color": "#F4A942", "font": {"color": "white"}, "id": "topic:order.cancelled", "label": "order.cancelled", "shape": "diamond", "size": 15, "title": "\u003cb\u003eorder.cancelled\u003c/b\u003e\u003cbr\u003eType: kafka_topic"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "route:order-service:PATCH:/orders/{id}/cancel", "label": "order-service:PATCH:/orders/{id}/cancel", "shape": "square", "size": 15, "title": "\u003cb\u003eorder-service:PATCH:/orders/{id}/cancel\u003c/b\u003e\u003cbr\u003eType: http_route\u003cbr\u003ePATCH /orders/{id}/cancel"}, {"color": "#4C9BE8", "font": {"color": "white"}, "id": "svc:notification-service", "label": "notification-service", "shape": "dot", "size": 25, "title": "\u003cb\u003enotification-service\u003c/b\u003e\u003cbr\u003eType: service\u003cbr\u003eTeam: communication\u003cbr\u003eSends emails, SMS, and push notifications to users"}, {"color": "#C77DFF", "font": {"color": "white"}, "id": "job:inventory-service:recount-stock", "label": "recount-stock", "shape": "square", "size": 15, "title": "\u003cb\u003erecount-stock\u003c/b\u003e\u003cbr\u003eType: cron_job"}, {"color": "#C77DFF", "font": {"color": "white"}, "id": "job:payment-service:reconcile-payments", "label": "reconcile-payments", "shape": "square", "size": 15, "title": "\u003cb\u003ereconcile-payments\u003c/b\u003e\u003cbr\u003eType: cron_job"}, {"color": "#6BCB77", "font": {"color": "white"}, "id": "route:payment-service:POST:/payments/{id}/refund", "label": "payment-service:POST:/payments/{id}/refund", "shape": "square", "size": 15, "title": "\u003cb\u003epayment-service:POST:/payments/{id}/refund\u003c/b\u003e\u003cbr\u003eType: http_route\u003cbr\u003ePOST /payments/{id}/refund"}]);
+                  edges = new vis.DataSet([{"arrows": "to", "color": "#F4A942", "from": "topic:order.created", "label": "consumed_by", "to": "svc:analytics-service"}, {"arrows": "to", "color": "#F4A942", "from": "topic:order.created", "label": "consumed_by", "to": "svc:inventory-service"}, {"arrows": "to", "color": "#F4A942", "from": "topic:order.created", "label": "consumed_by", "to": "svc:notification-service"}, {"arrows": "to", "color": "#F4A942", "from": "topic:order.created", "label": "consumed_by", "to": "svc:payment-service"}, {"arrows": "to", "color": "#F4A942", "from": "topic:order.created", "label": "consumed_by", "to": "svc:recommendation-service"}, {"arrows": "to", "color": "#6BCB77", "from": "svc:order-service", "label": "has_route", "to": "route:order-service:POST:/orders"}, {"arrows": "to", "color": "#6BCB77", "from": "svc:order-service", "label": "has_route", "to": "route:order-service:GET:/orders/{id}"}, {"arrows": "to", "color": "#6BCB77", "from": "svc:order-service", "label": "has_route", "to": "route:order-service:PATCH:/orders/{id}/cancel"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:order-service", "label": "listens", "to": "topic:payment.completed"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:order-service", "label": "listens", "to": "topic:inventory.reserved"}, {"arrows": "to", "color": "#C77DFF", "from": "svc:order-service", "label": "has_job", "to": "job:order-service:expire-pending-orders"}, {"arrows": "to", "color": "#C77DFF", "from": "svc:order-service", "label": "has_job", "to": "job:order-service:sync-fulfilment-status"}, {"arrows": "to", "color": "#F4A942", "from": "svc:order-service", "label": "publishes", "to": "topic:order.created"}, {"arrows": "to", "color": "#F4A942", "from": "svc:order-service", "label": "publishes", "to": "topic:order.cancelled"}, {"arrows": "to", "color": "#FF6B6B", "from": "svc:order-service", "label": "calls", "to": "svc:inventory-service"}, {"arrows": "to", "color": "#FF6B6B", "from": "svc:order-service", "label": "calls", "to": "svc:payment-service"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:analytics-service", "label": "listens", "to": "topic:order.created"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:analytics-service", "label": "listens", "to": "topic:order.cancelled"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:analytics-service", "label": "listens", "to": "topic:payment.completed"}, {"arrows": "to", "color": "#F4A942", "from": "topic:payment.completed", "label": "consumed_by", "to": "svc:analytics-service"}, {"arrows": "to", "color": "#F4A942", "from": "topic:payment.completed", "label": "consumed_by", "to": "svc:notification-service"}, {"arrows": "to", "color": "#F4A942", "from": "topic:payment.completed", "label": "consumed_by", "to": "svc:order-service"}, {"arrows": "to", "color": "#6BCB77", "from": "svc:payment-service", "label": "has_route", "to": "route:payment-service:POST:/payments"}, {"arrows": "to", "color": "#6BCB77", "from": "svc:payment-service", "label": "has_route", "to": "route:payment-service:GET:/payments/{id}"}, {"arrows": "to", "color": "#6BCB77", "from": "svc:payment-service", "label": "has_route", "to": "route:payment-service:POST:/payments/{id}/refund"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:payment-service", "label": "listens", "to": "topic:order.created"}, {"arrows": "to", "color": "#C77DFF", "from": "svc:payment-service", "label": "has_job", "to": "job:payment-service:reconcile-payments"}, {"arrows": "to", "color": "#F4A942", "from": "svc:payment-service", "label": "publishes", "to": "topic:payment.completed"}, {"arrows": "to", "color": "#F4A942", "from": "svc:payment-service", "label": "publishes", "to": "topic:payment.failed"}, {"arrows": "to", "color": "#FF6B6B", "from": "svc:payment-service", "label": "calls", "to": "svc:order-service"}, {"arrows": "to", "color": "#6BCB77", "from": "svc:inventory-service", "label": "has_route", "to": "route:inventory-service:GET:/stock/{sku}"}, {"arrows": "to", "color": "#6BCB77", "from": "svc:inventory-service", "label": "has_route", "to": "route:inventory-service:POST:/reserve"}, {"arrows": "to", "color": "#6BCB77", "from": "svc:inventory-service", "label": "has_route", "to": "route:inventory-service:POST:/release"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:inventory-service", "label": "listens", "to": "topic:order.created"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:inventory-service", "label": "listens", "to": "topic:order.cancelled"}, {"arrows": "to", "color": "#C77DFF", "from": "svc:inventory-service", "label": "has_job", "to": "job:inventory-service:recount-stock"}, {"arrows": "to", "color": "#F4A942", "from": "svc:inventory-service", "label": "publishes", "to": "topic:inventory.reserved"}, {"arrows": "to", "color": "#F4A942", "from": "svc:inventory-service", "label": "publishes", "to": "topic:inventory.low-stock"}, {"arrows": "to", "color": "#FF6B6B", "from": "svc:inventory-service", "label": "calls", "to": "svc:order-service"}, {"arrows": "to", "color": "#F4A942", "from": "topic:inventory.low-stock", "label": "consumed_by", "to": "svc:notification-service"}, {"arrows": "to", "color": "#F4A942", "from": "topic:inventory.reserved", "label": "consumed_by", "to": "svc:order-service"}, {"arrows": "to", "color": "#F4A942", "from": "topic:payment.failed", "label": "consumed_by", "to": "svc:notification-service"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:recommendation-service", "label": "listens", "to": "topic:order.created"}, {"arrows": "to", "color": "#F4A942", "from": "topic:order.cancelled", "label": "consumed_by", "to": "svc:analytics-service"}, {"arrows": "to", "color": "#F4A942", "from": "topic:order.cancelled", "label": "consumed_by", "to": "svc:inventory-service"}, {"arrows": "to", "color": "#F4A942", "from": "topic:order.cancelled", "label": "consumed_by", "to": "svc:notification-service"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:notification-service", "label": "listens", "to": "topic:order.created"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:notification-service", "label": "listens", "to": "topic:order.cancelled"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:notification-service", "label": "listens", "to": "topic:payment.completed"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:notification-service", "label": "listens", "to": "topic:payment.failed"}, {"arrows": "to", "color": "#AAB7B8", "from": "svc:notification-service", "label": "listens", "to": "topic:inventory.low-stock"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "barnesHut": {
+            "avoidOverlap": 0,
+            "centralGravity": 0.3,
+            "damping": 0.09,
+            "gravitationalConstant": -80000,
+            "springConstant": 0.05,
+            "springLength": 150
+        },
+        "enabled": true,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>

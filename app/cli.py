@@ -8,6 +8,7 @@ from app.config import Settings
 from app.parser import load_all
 from app.store import build_store
 from app.search import SearchEngine
+from app.graph import build_pyvis_graph
 
 app = typer.Typer()
 console = Console()
@@ -378,6 +379,37 @@ def cycles(
         console.print("  • Deployment ordering issues")
         console.print("  • Cascading failures")
         console.print("  • Data consistency problems")
+    except Exception as e:
+        console.print(f"[red]Error: {e}[/red]")
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def visualize(
+    service_name: Optional[str] = typer.Argument(None, help="Service name to focus on (omit for full graph)"),
+    depth: int = typer.Option(2, help="Depth of graph traversal from the focal service"),
+    output: Path = typer.Option(Path("./graph.html"), help="Output HTML file path"),
+    no_open: bool = typer.Option(False, "--no-open", help="Do not open the browser automatically"),
+    data_dir: Path = typer.Option(Path("./data/services"), help="Directory containing service descriptions"),
+    db_path: Path = typer.Option(Path("./.cache"), help="Path to LanceDB database"),
+):
+    """Generate an interactive Pyvis graph and open it in the browser."""
+    import webbrowser
+    from app.config import Settings
+
+    settings = Settings(data_dir=data_dir, db_path=db_path)
+
+    try:
+        engine = SearchEngine(settings)
+        net = build_pyvis_graph(
+            engine.graph,
+            service_name=service_name,
+            depth=depth if service_name else None,
+        )
+        net.save_graph(str(output))
+        console.print(f"[green]Graph saved to {output}[/green]")
+        if not no_open:
+            webbrowser.open(output.resolve().as_uri())
     except Exception as e:
         console.print(f"[red]Error: {e}[/red]")
         raise typer.Exit(code=1)

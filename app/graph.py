@@ -287,3 +287,64 @@ def build_mermaid_graph(g: nx.DiGraph, service_name: str, depth: int = 2) -> str
                 mermaid_lines.append(f"    {dst_id} -->|consumes| {src_id}")
 
     return "\n".join(mermaid_lines)
+
+
+NODE_COLORS = {
+    "service": "#4C9BE8",
+    "kafka_topic": "#F4A942",
+    "http_route": "#6BCB77",
+    "cron_job": "#C77DFF",
+}
+
+
+def build_pyvis_graph(g: nx.DiGraph, service_name: str = None, depth: int = None):
+    from pyvis.network import Network
+
+    net = Network(directed=True, height="800px", width="100%", bgcolor="#1a1a2e", font_color="white")
+    net.barnes_hut(spring_length=150, spring_strength=0.05, damping=0.09)
+
+    if service_name and depth is not None:
+        svc_id = f"svc:{service_name}"
+        if not g.has_node(svc_id):
+            raise ValueError(f"Service '{service_name}' not found")
+        queue = deque([(svc_id, 0)])
+        visited = {svc_id}
+        while queue:
+            current, level = queue.popleft()
+            if level >= depth:
+                continue
+            for _, dst in g.out_edges(current):
+                if dst not in visited:
+                    visited.add(dst)
+                    queue.append((dst, level + 1))
+        subgraph = g.subgraph(visited)
+    else:
+        subgraph = g
+
+    for node_id, data in subgraph.nodes(data=True):
+        node_type = data.get("type", "service")
+        color = NODE_COLORS.get(node_type, "#888888")
+        label = data.get("name") or node_id.split(":", 1)[1]
+        size = 25 if node_type == "service" else 15
+        shape = "dot" if node_type == "service" else "diamond" if node_type == "kafka_topic" else "square"
+        title = f"<b>{label}</b><br>Type: {node_type}"
+        if node_type == "service":
+            title += f"<br>Team: {data.get('team', '')}<br>{data.get('description', '')}"
+        elif node_type == "http_route":
+            title += f"<br>{data.get('method', '')} {data.get('path', '')}"
+        net.add_node(node_id, label=label, color=color, size=size, shape=shape, title=title)
+
+    edge_colors = {
+        "calls": "#FF6B6B",
+        "publishes": "#F4A942",
+        "consumed_by": "#F4A942",
+        "has_route": "#6BCB77",
+        "has_job": "#C77DFF",
+        "listens": "#AAB7B8",
+    }
+    for src, dst, data in subgraph.edges(data=True):
+        edge_type = data.get("edge_type", "")
+        color = edge_colors.get(edge_type, "#888888")
+        net.add_edge(src, dst, label=edge_type, color=color, arrows="to")
+
+    return net

@@ -14,7 +14,7 @@ Service Descriptions (YAML) → Parser → Knowledge Graph (NetworkX)
                         Embeddings (HuggingFace) → Vector Store (LanceDB)
                         
                         ↓
-                    CLI with 13 Commands
+                    CLI with 14 Commands
                     
   semantic_search        graph_queries        visualization
   "order processing" ←→ "who consumes      ← Mermaid diagrams
@@ -419,6 +419,36 @@ graph LR
 
 ---
 
+#### `knowledge-store visualize [service-name] [--depth] [--output] [--no-open]`
+
+Generate an interactive HTML graph using Pyvis and open it in your browser. Nodes are color-coded by type and show tooltips on hover.
+
+```bash
+# Full graph (all services, topics, routes, jobs)
+knowledge-store visualize
+
+# Focused on one service and its neighbors
+knowledge-store visualize order-service --depth 2
+
+# Save to a custom path without auto-opening the browser
+knowledge-store visualize order-service --output ./docs/graph.html --no-open
+```
+
+**Node colors:**
+- Blue — services
+- Orange — Kafka topics
+- Green — HTTP routes
+- Purple — cron jobs
+
+**Edge colors:**
+- Red — REST calls
+- Orange — Kafka publish / consume
+- Green — route ownership
+
+**Output:** An `graph.html` file that opens in the browser with draggable, zoomable nodes. Hover over any node to see team, description, and endpoint details.
+
+---
+
 ## Service Description Format
 
 Create `.md` files in `data/services/` with YAML content:
@@ -496,7 +526,7 @@ export DEFAULT_SEARCH_LIMIT=10
 - **Embedder** (`app/embedder.py`) — HuggingFace sentence-transformers for semantic search
 - **Store** (`app/store.py`) — LanceDB vector database for embeddings
 - **Search** (`app/search.py`) — Unified interface (graph + semantic)
-- **CLI** (`app/cli.py`) — Typer CLI with 11 commands
+- **CLI** (`app/cli.py`) — Typer CLI with 12 commands
 
 ### Tech Stack
 
